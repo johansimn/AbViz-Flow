@@ -151,6 +151,11 @@ function showSource(data){
 function updateClock(data,at,latency){
   const c=observerClock;
   const changed=c.track!==data.track||!c.last;
+  // A new Mac title can arrive mid-session. Keep the same audio history and ruler.
+  if(changed||data.title!==c.last.title||data.artist!==c.last.artist){
+    $('name').title=$('name').textContent=data.title||data.service;
+    $('format').title=$('format').textContent=data.artist||data.service;
+  }
   const timed=changed||c.last.tempo!==data.tempo||c.last.origin!==data.origin||c.last.meter!==data.meter;
   const snap=changed||c.advancing!==data.advancing;
   const predicted=changed?0:livePosition(at);
@@ -182,8 +187,6 @@ function updateClock(data,at,latency){
       artState.scroll=pin.value==='scroll';
       artState.pinned=pin.value!=='move';
     }
-    $('name').title=$('name').textContent=data.title||data.service;
-    $('format').title=$('format').textContent=data.artist||data.service;
     $('linkBtn').querySelector('span').textContent=data.service;
     $('track').hidden=$('duration').hidden=!data.duration;
     controls();

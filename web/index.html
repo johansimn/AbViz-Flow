@@ -4,13 +4,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f6f2"><title>AbViz Flow</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="flow.css?v=19">
+<link rel="stylesheet" href="flow.css?v=110">
 <script defer src="strokes.js"></script>
 <script defer src="ink.js"></script>
 <script defer src="cadence.js"></script>
-<script defer src="listen.js?v=19"></script>
-<script defer src="flow.js"></script>
-<script defer src="live.js?v=19"></script>
+<script defer src="listen.js?v=110"></script>
+<script defer src="flow.js?v=110"></script>
+<script defer src="live.js?v=110"></script>
 </head>
 <body>
 <header class="bar">
@@ -111,13 +111,13 @@
       </svg>
       <span>All Mac audio</span><span aria-hidden="true">↗</span>
     </a>
-    <p id="outputHint">Includes browser tabs, calls and notifications. Confirm in the Mac app to begin.</p>
+    <p id="outputHint">Includes calls and notifications. Shows the title and artist when the player shares them.</p>
     <div class="divider">or</div>
     <label for="music">Start from a link</label>
     <input id="music" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="open.spotify.com or music.apple.com">
     <p id="linkInfo" aria-live="polite"></p>
     <a class="solid jump" id="handoff" aria-disabled="true">Open and follow</a>
-    <p class="note">The Mac app sends timing and sound levels to this tab. Live audio stays on your Mac. No mic or recording.</p>
+    <p class="note">The Mac app shares track details, timing and sound levels with this tab. Live audio stays on your Mac. No mic or recording.</p>
   </section>
   <section id="pairing" hidden>
     <p id="which"></p>
@@ -125,7 +125,7 @@
     <p id="pairNote" role="status"></p>
     <button class="solid jump" id="retryLink">Choose a source</button>
   </section>
-  <a class="mac" href="AbViz-Flow.zip" download>Download AbViz Flow 1.9.0 for Mac</a><small>Apple silicon · macOS 15+ · Unnotarized beta</small>
+  <a class="mac" href="AbViz-Flow.zip" download>Download AbViz Flow 1.10.0 for Mac</a><small>Apple silicon · macOS 15+ · Unnotarized beta</small>
 </dialog>
 <dialog id="saving">
   <form method="dialog"><button id="closeSave" aria-label="Close"><b data-i="close"></b></button></form>

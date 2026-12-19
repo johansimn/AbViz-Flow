@@ -40,6 +40,14 @@ env.data={...env.data,position:60.12,input:'Audio live',levels:{low:.9,mid:.6,hi
 run('updateClock(data,performance.now(),0)');
 assert.equal($('badge').textContent,'Audio live');
 assert.equal(run('Listen.levels(60.12,{}).punch'),.75);
+const previousHistory=env.observerClock.history;
+env.data={...env.data,title:'New song',artist:'New artist',position:60.21};
+run("updateClock(data,performance.now(),0)");
+assert.equal($('name').textContent,'New song');
+assert.equal($('format').textContent,'New artist');
+assert.equal(env.observerClock.history,previousHistory);
+assert.equal(env.observerClock.custom,true);
+console.log('PASS paired Mac title and artist refresh without a clock or history reset');
 assert.equal(run("sourceState({...data,input:'Audio unavailable',levels:null},1,true)[0]"),'Audio unavailable');
 assert.equal(run("sourceState(data,0,false)[0]"),'React off');
 assert.equal(run("sourceState({...data,service:'Spotify',input:'Clock only',levels:null},1,false)[0]"),'Clock only');

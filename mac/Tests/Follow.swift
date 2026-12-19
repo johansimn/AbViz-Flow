@@ -23,6 +23,22 @@ import AppKit
         }
         let snap=system.snapshot()!
         precondition(snap.duration==0 && snap.track==1 && snap.advancing && snap.position>=86400.22)
+        func label(_ raw:String) -> PlaybackTitle? {PlaybackTitle.decode(Data(raw.utf8))}
+        let first=label(#"{"payload":{"title":"  Night drive  ","artist":"Studio","playing":true}}"#)
+        precondition(first==PlaybackTitle(title:"Night drive",artist:"Studio"))
+        precondition(label(#"{"payload":{"title":"old","playing":false}}"#)==nil)
+        precondition(label(#"{"payload":{"title":"idle","playbackRate":0}}"#)==nil)
+        precondition(label(#"{"payload":{"title":"self","bundleIdentifier":"studio.abviz.flow"}}"#)==nil)
+        precondition(label(#"{"payload":null}"#)==nil && label("broken")==nil)
+        system.updateOutputTitle(first)
+        system.observeOutput(start:t-86400.23,at:t+0.1)
+        let updated=system.snapshot()!
+        precondition(updated.title=="Night drive" && updated.artist=="Studio" && updated.track==snap.track)
+        system.updateOutputTitle(label(#"{"title":"Second track","playing":true}"#))
+        precondition(system.title=="Second track" && system.look.artist=="All apps")
+        system.updateOutputTitle(nil)
+        precondition(system.title=="Mac audio" && system.snapshot()!.track==snap.track)
+        print("PASS dynamic Now Playing titles, pause, malformed data and continuous tracking")
         system.scrub(0);system.stopScrub();system.seek(10);system.toggle()
         precondition(system.now>86400 && system.playing)
         system.detach()

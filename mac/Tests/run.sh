@@ -9,7 +9,7 @@ swiftc -swift-version 5 -target arm64-apple-macos15 Sources/{Response,DeckLink,L
 build/sync
 swiftc -O -swift-version 5 -suppress-warnings -target arm64-apple-macos15 Sources/{Response,Analysis}.swift Tests/Grid.swift -o build/grid
 build/grid
-swiftc -swift-version 5 -suppress-warnings -target arm64-apple-macos15 Sources/{Response,LiveMeter,Player,DeckLink,LiveClock,Mirror,Analysis,Decoder,Movie,Cursors,Hand,Pleats,Score,FlowRail}.swift Tests/Follow.swift -o build/follow
+swiftc -swift-version 5 -suppress-warnings -target arm64-apple-macos15 Sources/{Response,LiveMeter,PlaybackTitle,Player,DeckLink,LiveClock,Mirror,Analysis,Decoder,Movie,Cursors,Hand,Pleats,Score,FlowRail}.swift Tests/Follow.swift -o build/follow
 build/follow
 bash Tools/preview.sh
 swiftc -O -swift-version 5 -suppress-warnings -target arm64-apple-macos15 Sources/{Response,LiveMeter,DeckLink,Analysis,Cursors,Hand,Pleats,Score,FlowRail}.swift Tests/Levels.swift -o build/levels

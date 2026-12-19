@@ -60,6 +60,8 @@ final class Player: ObservableObject {
     @Published var browserState=""
     @Published var visualOffset=0.0
     private let meter=LiveMeter()
+    private let outputTitles=OutputTitles()
+    private let localInfo=LocalNowPlaying()
     var renderBank:LiveBank? {linked && metering && !userSeek ? meter.bank:nil}
     @Published private(set) var pendingAudio=false
     @Published var linkAudio=true
@@ -91,6 +93,8 @@ final class Player: ObservableObject {
         return manual && look.timed ? "Beat grid":"Clock only"
     }
     func stopMeter(){
+        outputTitles.stop()
+        if service == .output {updateOutputTitle(nil)}
         pendingAudio=false;metering=false;meter.stop();meterNote="";held=nil;lastHeard=0;startedAt=0
     }
     func react(){
@@ -106,10 +110,15 @@ final class Player: ObservableObject {
         pendingAudio=false;metering=true;startedAt=CACurrentMediaTime()
         meterNote=""
         if look.response==0{look.response=1}
+        if source == .output {
+            outputTitles.start{[weak self] in self?.updateOutputTitle($0)}
+        }
         meter.start(source){[weak self] error in
             guard let self else{return}
             if let error {self.stopMeter();self.meterNote=error}
-            else {self.startedAt=CACurrentMediaTime()}
+            else {
+                self.startedAt=CACurrentMediaTime()
+            }
         }
     }
     func retryAudio(){
@@ -225,7 +234,7 @@ final class Player: ObservableObject {
         linkPanel=false;linkText=""
         token.cancel();loading=false
         if !linked {
-            pause()
+            pause();localInfo.clear()
             parked=(data,elapsed,a,b,look,title,manual,estimate)
         }
         remote.disconnect()
@@ -264,9 +273,16 @@ final class Player: ObservableObject {
         }
         RunLoop.main.add(timer,forMode:.common);pulse=timer
     }
+    func updateOutputTitle(_ label:PlaybackTitle?) {
+        guard service == .output else{return}
+        let name=label?.title ?? "Mac audio"
+        let subtitle=label.map { $0.artist.isEmpty ? "All apps":$0.artist } ?? "All apps"
+        if title != name {title=name;look.title=name}
+        if look.artist != subtitle {look.artist=subtitle}
+    }
     func observeOutput(start:Double,at stamp:Double){
         guard service == .output,stamp>=start else{return}
-        receive(DeckState(title:"Mac audio",artist:"All apps",duration:0,position:stamp-start,
+        receive(DeckState(title:linkTrack.isEmpty ? "Mac audio":title,artist:linkTrack.isEmpty ? "All apps":look.artist,duration:0,position:stamp-start,
                           playing:true,timestamp:stamp,id:"output"))
     }
     func receive(_ state:DeckState) {
@@ -323,7 +339,7 @@ final class Player: ObservableObject {
         if let (track,last,x,y,style,name,adjusted,grid)=parked{
             data=track;elapsed=last;a=x;b=y;title=name;manual=adjusted;estimate=grid
             look.span=style.span;look.video=style.video;look.scrollOrigin=style.scrollOrigin
-            look.title=style.title;look.grid=style.grid;look.sourceName="";look.artist="";look.timed=true
+            look.title=style.title;look.grid=style.grid;look.sourceName="";look.artist=style.artist;look.timed=true
             look.meter=style.meter
             parked=nil;taps=[]
         }else{data=nil}
@@ -354,7 +370,7 @@ final class Player: ObservableObject {
         releaseTrack()
     }
     func releaseTrack(){
-        av.pause();playing=false;userSeek=false
+        localInfo.clear();av.pause();playing=false;userSeek=false
         if let o=endToken {NotificationCenter.default.removeObserver(o);endToken=nil}
         av.replaceCurrentItem(with:nil)
         if let d=data,d.url.isFileURL,d.url != original{try? FileManager.default.removeItem(at:d.url)}
@@ -377,6 +393,7 @@ final class Player: ObservableObject {
                 let track=try FFmpeg.open(url,cancelled:{request.cancelled})
                 let estimated=BeatGrid.estimate(track)
                 let asset=AVURLAsset(url:url)
+                let label=PlaybackTitle.file(asset)
                 let video=asset.tracks(withMediaType:.video).first
                 var size=CGSize(width:1920,height:1080)
                 let hasVideo=video != nil && asset.isPlayable && !["mp3","flac","m4a","wav","aif","aiff","ogg","opus"].contains(url.pathExtension.lowercased())
@@ -391,7 +408,7 @@ final class Player: ObservableObject {
                     }
                     self.releaseTrack()
                     self.estimate=estimated;self.manual=false;self.look.grid=estimated
-                    self.look.scrollOrigin=0;self.look.video=hasVideo;self.title=url.deletingPathExtension().lastPathComponent
+                    self.look.scrollOrigin=0;self.look.video=hasVideo;self.title=label.title;self.look.artist=label.artist
                     self.look.title=self.title;self.taps=[]
                     self.a=0;self.b=track.duration;self.elapsed=0
                     self.width=String(max(16,min(8192,Int(size.width/2)*2)))
@@ -414,14 +431,14 @@ final class Player: ObservableObject {
         }
     }
     func pause(){
-        elapsed=now;av.pause();playing=false;resume=false
+        elapsed=now;av.pause();playing=false;resume=false;localInfo.publish(self)
     }
     func toggle(){
         guard ready,service != .output else{return}
         if linked {remote.toggle();return}
         if playing{pause();return}
         if elapsed<a || elapsed>=b-0.0001 {seek(a)}
-        playing=true;av.play()
+        playing=true;av.play();localInfo.publish(self)
     }
     func gain(_ v:Float){volume=v;av.volume=v}
     func mute(){
@@ -434,6 +451,7 @@ final class Player: ObservableObject {
             taps=[];resetMeterHistory();live.seek(to:elapsed,at:ProcessInfo.processInfo.systemUptime,playing:playing)
             remote.seek(elapsed);return
         }
+        if !userSeek {localInfo.publish(self)}
         av.seek(to:CMTime(seconds:elapsed,preferredTimescale:60000),toleranceBefore:.zero,toleranceAfter:.zero)
     }
     func scrub(_ t:Double){
@@ -452,7 +470,7 @@ final class Player: ObservableObject {
             if elapsed>=b && !loop {playing=false}
             else {if elapsed>=b{seek(a)};av.play()}
         }
-        resume=false
+        resume=false;localInfo.publish(self)
     }
     func bounds(_ x:Double,_ y:Double) {
         guard !linked,x.isFinite,y.isFinite,total>0 else{return}

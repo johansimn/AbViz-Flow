@@ -1,6 +1,17 @@
 # AbViz Flow
 
-Music drives a moving ribbon of ink. Each attack bends the line at the playhead and travels left with playback. Choose from 30 pens in the Mac app or browser.
+A music player with 30 ways to draw a beat. Each hit bends the ink at the playhead, then travels left as the track plays.
+
+[![Wash in Negative. White lines unfold into colored waves around the playhead.](docs/wash.webp)](https://github.com/johansimn/AbViz-Flow/raw/refs/heads/main/docs/wash.mp4)
+
+**Wash** · Negative · [Watch with sound ↗](https://github.com/johansimn/AbViz-Flow/raw/refs/heads/main/docs/wash.mp4)
+
+| Score · Paper | Flourish · Linen |
+| :--- | :--- |
+| [![Score leaves colorful marks behind the beat ruler](docs/score.webp)](https://github.com/johansimn/AbViz-Flow/raw/refs/heads/main/docs/score.mp4) | [![Flourish draws a single blue line across a linen background](docs/flourish.webp)](https://github.com/johansimn/AbViz-Flow/raw/refs/heads/main/docs/flourish.mp4) |
+| [Watch Score with sound ↗](https://github.com/johansimn/AbViz-Flow/raw/refs/heads/main/docs/score.mp4) | [Watch Flourish with sound ↗](https://github.com/johansimn/AbViz-Flow/raw/refs/heads/main/docs/flourish.mp4) |
+
+The previews loop silently. Select one for the 1080p, 60 fps MP4 with stereo audio. All three clips use the built-in track *Side A* and the Mac renderer. To record them again, run `bash mac/Tools/record.sh` with FFmpeg installed. The files land in `mac/build/gallery/`.
 
 ## Start on Mac
 
@@ -20,6 +31,8 @@ Press Space to play the demo. Drop a local track or video into the player to ana
 | Spotify or Apple Music | The selected player’s position and optional audio levels | Use AbViz or the player |
 | Local media | The file and its measured beat grid | Seek, trim and export in AbViz |
 
+**Now Playing** shows the active title and artist as tracks change. In All Mac audio mode it uses the adapter in an installed, signed copy of [Boring Notch](https://github.com/TheBoredTeam/boring.notch) or the optional [media-control](https://github.com/ungive/media-control) tool. A mix of several apps still has just one primary Now Playing title. If the source supplies no metadata, the lines keep moving. Spotify and Apple Music can also provide titles directly through their own modes.
+
 All Mac audio is opt-in. It can include notifications and calls. Audio is analyzed on the Mac and never saved by this mode. **Stop listening** ends the session. Sound played on another device or restricted by the source may be unavailable. A missing Spotify or Music signal never switches the meter to system output.
 
 See the [player guide](mac/README.md) for keyboard shortcuts, timing and export settings. The app is locally signed and has no Apple notarization.
@@ -32,7 +45,7 @@ Run the local demo from the repository root.
 python3 -m http.server 52818 --directory web --bind 127.0.0.1
 ```
 
-Open [the local player](http://127.0.0.1:52818). Local playback works without a Mac companion. For paired playback, the release app only accepts requests from the [private AbViz site](https://abviz-flow.genialcow15.chatgpt.site/). The browser sends a one-time code to the app, where the user confirms the source. The browser reads timing and numerical measurements over loopback. It cannot control the Mac player. Closing a tab leaves the native visualizer running.
+Open [the local player](http://127.0.0.1:52818). Local playback works without a Mac companion. For paired playback, the release app only accepts requests from the [private AbViz site](https://abviz-flow.genialcow15.chatgpt.site/). The browser sends a one-time code to the app, where the user confirms the source. The browser reads the title, artist, timing and numerical measurements over loopback. It cannot control the Mac player. Closing a tab leaves the native visualizer running.
 
 Run `bash package.sh` from the repository root to rebuild the Mac download in `web/`. The downloadable ZIP is generated and excluded from source control.
 

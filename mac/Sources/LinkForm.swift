@@ -25,7 +25,7 @@ struct LinkForm:View {
                 Text("Follow "+request.source.rawValue).font(.custom("Baskerville-Italic",size:28))
                 Text("Match this code with the AbViz Flow tab on this Mac.").font(.callout)
                 Text(request.code).font(.system(size:27,weight:.medium,design:.monospaced)).tracking(5)
-                Text(request.source == .output ? "Every app’s sound can move the lines, including calls and notifications. The paired tab receives timing and measured levels. No audio is sent.":"The tab receives track details and timing. When listening, it also receives sound levels and stroke positions. No audio is sent.").fixedSize(horizontal:false,vertical:true)
+                Text(request.source == .output ? "Every app’s sound can move the lines, including calls and notifications. The paired tab receives the Now Playing title, artist, timing and measured levels. No audio is sent.":"The tab receives track details and timing. When listening, it also receives sound levels and stroke positions. No audio is sent.").fixedSize(horizontal:false,vertical:true)
                 if let selection=request.selection {
                     Text(selection.url.absoluteString).font(.caption).lineLimit(3)
                     Text(selection.spotifyTrack != nil ? "Confirming will start this track in Spotify.":"Confirming opens this selection. Press Play in the music app.").font(.callout)
@@ -56,7 +56,7 @@ struct LinkForm:View {
                     Image(systemName:"waveform").font(.title2)
                     VStack(alignment:.leading,spacing:3){
                         Text("All Mac audio").fontWeight(.medium)
-                        Text("Listen to every app, including calls and notifications.").font(.caption).opacity(0.86).fixedSize(horizontal:false,vertical:true)
+                        Text("All apps, including calls and alerts. Shows Now Playing titles.").font(.caption).opacity(0.86).fixedSize(horizontal:false,vertical:true)
                     }
                     Spacer()
                     Image(systemName:"arrow.right").font(.caption)

@@ -59,6 +59,31 @@ import Cocoa
             print("PASS page boundaries and seeking")
             return
         }
+        // Record the built-in demo through the player’s normal drawing routine.
+        if args.count==2 && ["wash","flourish","score"].contains(args[1]) {
+            switch args[1] {
+            case "flourish":
+                look.pen = .flourish;look.palette = .linen;look.bleed=0;look.weight=1.4
+            case "score":
+                look.pen = .score;look.palette = .paper;look.bleed=1.22;look.weight=1.24
+            default:
+                look.pen = .wash;look.palette = .silver;look.response=1.64
+            }
+            look.clean=args[1] != "score"
+            look.ruler=args[1]=="score"
+            look.artist="AbViz Flow"
+            let start:Double=args[1]=="wash" ? 0:args[1]=="flourish" ? 7.5:15
+            let bitmap=CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+            let canvas=CGContext(data:nil,width:1920,height:1080,bitsPerComponent:8,bytesPerRow:4*1920,
+                                 space:CGColorSpace(name:CGColorSpace.sRGB)!,bitmapInfo:bitmap)!
+            for frame in 0..<450 {
+                try autoreleasepool {
+                    look.draw(canvas,rect:CGRect(x:0,y:0,width:1920,height:1080),time:start+Double(frame)/60,timeline:demo)
+                    try FileHandle.standardOutput.write(contentsOf:Data(bytesNoCopy:canvas.data!,count:1920*1080*4,deallocator:.none))
+                }
+            }
+            return
+        }
         if args.count==3 && ["response","precision"].contains(args[1]) {
             look.pen = .wash
             look.response=1

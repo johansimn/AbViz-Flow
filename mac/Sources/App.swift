@@ -201,7 +201,8 @@ private struct Workspace:View{
     var options:some View{
         HStack(spacing:10){
             VStack(alignment:.leading,spacing:4){
-                Text(p.title).font(.custom("HelveticaNeue-Medium",size:32)).tracking(-1.5).lineLimit(1).truncationMode(.middle).help(p.title)
+                Text(p.title).font(.custom("HelveticaNeue-Medium",size:32)).tracking(-1.4)
+                    .lineLimit(2).minimumScaleFactor(0.72).truncationMode(.tail).help(p.title)
                 Text(p.look.artist.isEmpty ? (p.service?.rawValue ?? p.original?.pathExtension.uppercased() ?? "")+"   /   "+p.look.pen.title.uppercased() : p.look.artist)
                     .font(small).foregroundStyle(hint).lineLimit(1)
             }

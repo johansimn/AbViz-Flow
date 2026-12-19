@@ -1,4 +1,4 @@
-# AbViz Flow 1.9.0
+# AbViz Flow 1.10.0
 
 A line-based music player for Apple silicon Macs running macOS 15 or newer. This is a locally signed beta. It has no Apple notarization. The Source folder contains everything needed to build your own copy.
 
@@ -38,9 +38,13 @@ The Mac app maps local files in advance. Seeking to the same position or exporti
 
 Choose **Link music → All Mac audio**. Play sound from a browser, music app, game or video editor on this Mac. Allow System Audio Recording if macOS asks. The app measures the combined output of all apps, including notifications and calls. It does not open the microphone, store the audio or change your output device. Launching AbViz alone never starts this mode. If you only want to follow one player, use its own button instead.
 
-The timer counts time since connection. The center line marks the present and the ink keeps scrolling left during silence. **Audio live** means sound reached the analyzer. **No signal** means it is waiting for sound. Playback and seeking stay in the source apps. For song titles and track progress, use the dedicated Spotify or Apple Music mode. Protected audio and music playing on another device may be unavailable.
+AbViz shows the title and artist published by the active Now Playing session. If several apps play at once, the lines respond to the mix while the title follows the system’s primary player. AbViz does not identify tracks from the sound itself. If a title is unavailable, the label returns to **Mac audio**. The timer counts time since connection. The center line marks the present and the ink keeps scrolling left during silence. **Audio live** means sound reached the analyzer. **No signal** means it is waiting for sound. Playback and seeking stay in the source apps. For track progress and playback controls, use the dedicated Spotify or Apple Music mode. Protected audio and music playing on another device may be unavailable.
 
-For a browser display, choose **Link music → All Mac audio** on the AbViz site. Match the six characters in the Mac app and confirm the connection. The tab receives timing and numeric measurements. Closing or disconnecting the tab leaves the Mac visualizer running. Choose **Stop listening** in the Mac app to end the session and return to the paused local file.
+For a browser display, choose **Link music → All Mac audio** on the AbViz site. Match the six characters in the Mac app and confirm the connection. The tab receives the title, artist, timing and numeric measurements. Closing or disconnecting the tab leaves the Mac visualizer running. Choose **Stop listening** in the Mac app to end the session and return to the paused local file.
+
+For automatic titles across apps, AbViz uses the metadata adapter in a signed copy of Boring Notch installed under Applications. Alternatively it can use [media-control](https://github.com/ungive/media-control) installed in a standard Homebrew location. Neither is needed for sound analysis. The dedicated Spotify and Apple Music modes get titles directly from their players. In Boring Notch, select **Media → Music Source → Now Playing** to see other media apps.
+
+Local files use embedded titles and artists when available, with the filename as a fallback. While AbViz plays a file, it publishes that track to macOS and accepts play, pause and seek commands. Linking an external source releases these controls.
 
 ## Listen from Spotify or Apple Music
 
@@ -54,7 +58,7 @@ In these two modes AbViz measures only the selected app and its audio helpers. I
 
 ### Browser on the same Mac
 
-Open the private [AbViz Flow site](https://abviz-flow.genialcow15.chatgpt.site) and choose **Link music**. Select Spotify or Apple Music, or paste a link and choose **Open and follow**. When the browser asks, open AbViz Flow. Check that both windows show the same six characters. For live sound, check **React to audio when connected**. Choose **Connect this tab** in the Mac app. If the browser asks for local access, that permission lets the tab receive updates from this Mac. If you see the old link sheet, quit earlier builds and launch version 1.9.0 before trying again.
+Open the private [AbViz Flow site](https://abviz-flow.genialcow15.chatgpt.site) and choose **Link music**. Select Spotify or Apple Music, or paste a link and choose **Open and follow**. When the browser asks, open AbViz Flow. Check that both windows show the same six characters. For live sound, check **React to audio when connected**. Choose **Connect this tab** in the Mac app. If the browser asks for local access, that permission lets the tab receive updates from this Mac. If you see the old link sheet, quit earlier builds and launch version 1.10.0 before trying again.
 
 Control the song in Spotify, Music or the Mac player. The browser is a read-only display. **Disconnect** in the browser returns to your paused local file. Click **Browser linked** in the Mac app to immediately stop serving that tab. Disconnecting the Mac player stops both connections. The listener on 127.0.0.1 shares playback details with the paired tab using the allowed site origin and a temporary session identifier. With **React to audio** enabled in the Mac app, the tab also receives numeric sound levels and pen movement. The music stays on the Mac. It stops after 90 seconds without contact. Some browsers block connections to a local app. In that case, the native player works independently.
 
