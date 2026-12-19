@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>AbViz Flow</string>
+	<key>CFBundleExecutable</key>
+	<string>AbViz</string>
+	<key>CFBundleIconFile</key>
+	<string>AbViz</string>
+	<key>CFBundleIdentifier</key>
+	<string>studio.abviz.flow</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>AbViz Flow</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.9.0</string>
+	<key>CFBundleVersion</key>
+	<string>15</string>
+    <key>CFBundleURLTypes</key>
+    <array><dict>
+      <key>CFBundleURLName</key><string>studio.abviz.flow.link</string>
+      <key>CFBundleURLSchemes</key><array><string>abviz-flow</string></array>
+    </dict></array>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>AbViz Flow measures your selected music app or, when you choose All Mac audio, every app’s output including calls and notifications to animate the lines. It does not use the microphone, save the sound or send audio to the web.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>AbViz follows the selected music app’s track title and playback time. You can also play, pause, skip and seek from the player.</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+</dict>
+</plist>

@@ -1,0 +1,8 @@
+.DS_Store
+._*
+.env
+.env.*
+*.xcuserstate
+mac/build/
+web/AbViz-Flow.zip
+*.bundle
