@@ -27,6 +27,7 @@ const mm=n=>String(n).padStart(2,'0');
 function clock(time){const n=Math.floor(time*100+.0001);return mm(Math.floor(n/6000))+':'+mm(Math.floor(n/100)%60)+'.'+mm(n%100)}
 let observerClock=null;
 let busy=false, group=0, localURL='', frame=0, pending, msg, sourceName='Side A';
+let localArtist='';
 let demo=true, lastVolume=.75, fileSerial=0, activeRecording;
 const settings=[['react','React',0,1.75,1],['weight','Width',.65,2.2,1.05],['tail','Trail',0,1.7,1],['speed','Motion',.25,2,1],['bleed','Bleed',0,1.7,1]];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -62,7 +63,12 @@ for(const type of ['seeked','loadedmetadata','loadeddata','play','pause','ended'
 function transport(){
   $('play').innerHTML=icon(media.paused?'play':'pause');$('play').setAttribute('aria-label',media.paused?'Play':'Pause');
 }
-media.onplay=media.onpause=transport;
+function publishLocalTitle(){
+  if(observerClock||media.paused||!navigator.mediaSession||!window.MediaMetadata)return;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:sourceName,artist:localArtist||'AbViz Flow'})}catch{}
+}
+media.onplay=()=>{transport();publishLocalTitle()};
+media.onpause=transport;
 async function toggle(){
   if(busy||observerClock)return;
   if(!media.paused){media.pause();return}
@@ -245,10 +251,24 @@ function loadFile(file){
     if(serial!==fileSerial||!Number.isFinite(candidate.duration)||candidate.duration<=0){candidate.onerror();return}
     if(observerClock)leaveLive();media.pause();if(localURL)URL.revokeObjectURL(localURL);
     localURL=file?url:'';demo=!file;artState.scrollOrigin=0;artState.video=!!candidate.videoWidth;
+    localArtist='';
     sourceName=file?(file.name.replace(/\.[^.]+$/,'')||file.name):'Side A';
     $('name').textContent=sourceName;$('name').title=sourceName;
     $('format').textContent=file?(file.name.split('.').pop().toUpperCase().slice(0,7)||'Local'):'Demo track';
+    $('format').title='';
     $('demo').hidden=demo;media.src=url;media.load();
+    if(file)TrackTags.read(file).then(tags=>{
+      if(serial!==fileSerial||observerClock||localURL!==url)return;
+      if(tags.title){
+        sourceName=tags.title;
+        $('name').title=$('name').textContent=sourceName;
+      }
+      if(tags.artist){
+        localArtist=tags.artist;
+        $('format').title=$('format').textContent=localArtist;
+      }
+      publishLocalTitle();
+    });
     estimatedGrid=null;
     Listen.load(file,candidate.duration,artState.video);
     resetGrid();controls();resize();

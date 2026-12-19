@@ -45,7 +45,7 @@ Run the local demo from the repository root.
 python3 -m http.server 52818 --directory web --bind 127.0.0.1
 ```
 
-Open [the local player](http://127.0.0.1:52818). Local playback works without a Mac companion. For paired playback, the release app only accepts requests from the [private AbViz site](https://abviz-flow.genialcow15.chatgpt.site/). The browser sends a one-time code to the app, where the user confirms the source. The browser reads the title, artist, timing and numerical measurements over loopback. It cannot control the Mac player. Closing a tab leaves the native visualizer running.
+Open [the local player](http://127.0.0.1:52818). Local playback works without a Mac companion. The browser reads common MP3 and MP4 title and artist tags on-device. Missing tags fall back to the filename. During local playback it shares the displayed title with system media controls where supported. For paired playback, the release app only accepts requests from the [private AbViz site](https://abviz-flow.genialcow15.chatgpt.site/). The browser sends a one-time code to the app, where the user confirms the source. The browser reads the title, artist, timing and numerical measurements over loopback. It cannot control the Mac player. Closing a tab leaves the native visualizer running.
 
 Run `bash package.sh` from the repository root to rebuild the Mac download in `web/`. The downloadable ZIP is generated and excluded from source control.
 
@@ -54,6 +54,7 @@ Run `bash package.sh` from the repository root to rebuild the Mac download in `w
 ```sh
 node tests/ink.cjs
 node tests/output.cjs
+node tests/titles.cjs
 bash mac/Tests/run.sh
 bash mac/Tests/benchmark.sh
 ```

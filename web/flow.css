@@ -193,7 +193,7 @@ body.focused{overflow:hidden}
 body.following .bottomline,body.following #exportBtn{display:none}
 body.following #art{cursor:default;touch-action:pan-y}
 body.following #seek:disabled{opacity:1;cursor:default}
-body.following #format{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#format{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.following #tempoBtn{flex-shrink:0}
 body.following #linkBtn{color:var(--ink);background:#fff7;border-color:var(--line)}
 #adjust{border-bottom:1px solid var(--line)}
