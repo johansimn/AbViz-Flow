@@ -1,7 +1,16 @@
+#if os(macOS)
 import AppKit
+#else
+import Foundation
+#endif
 
 enum MusicSource:String, CaseIterable, Identifiable {
+    #if os(macOS)
     case spotify = "Spotify", apple = "Apple Music", output = "All Mac audio"
+    #else
+    // iPhone apps can't hear each other: the room, through the microphone.
+    case spotify = "Spotify", apple = "Apple Music", output = "Microphone"
+    #endif
     static let players:[Self] = [.spotify,.apple]
     var id:Self { self }
     var bundleID:String { self == .spotify ? "com.spotify.client" : (self == .apple ? "com.apple.Music":"") }
@@ -98,6 +107,8 @@ struct DeckState {
     }
 }
 
+#if os(macOS)
+// Apple Events to Spotify and Music. The iPhone's DeckLink is in ios/Sources/PhoneDeck.swift.
 private typealias Event = NSAppleEventDescriptor
 private func fourCC(_ key:String)->UInt32 {
     key.utf8.reduce(UInt32(0)){($0<<8) | UInt32($1)}
@@ -470,3 +481,4 @@ final class DeckLink {
         }else if let source{connect(source)}
     }
 }
+#endif

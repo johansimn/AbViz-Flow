@@ -1,4 +1,6 @@
+#if os(macOS)
 import AppKit
+#endif
 import AVFoundation
 import MediaPlayer
 import Security
@@ -47,6 +49,7 @@ struct PlaybackTitle: Equatable {
 
 // A read-only metadata subscription, entirely separate from the Core Audio
 // capture and render threads. A player change never resets the rolling tape.
+#if os(macOS)
 final class OutputTitles {
     private var worker:Process?
     private var ticket=UUID()
@@ -140,6 +143,13 @@ final class OutputTitles {
     }
     deinit {stop()}
 }
+#else
+/// The Mac reads the system mix's Now Playing title; an iPhone app can't.
+final class OutputTitles {
+    func start(_ deliver:@escaping (PlaybackTitle?)->Void){}
+    func stop(){}
+}
+#endif
 
 // Advertise only the local track that AbViz is actually playing. A passive
 // visualizer must never replace another player in the system media controls.

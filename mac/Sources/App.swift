@@ -2,13 +2,27 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 let stock=Color(cgColor:rgb(0xF6F4F0))
-private let tintColor=Color(cgColor:rgb(0x171716))
-private let panel=stock
-private let hair=Color.black.opacity(0.16)
-private let hint=Color(white:0.34)
-private let small=Font.custom("Menlo",size:12)
+let tintColor=Color(cgColor:rgb(0x171716))
+let panel=stock
+let hair=Color.black.opacity(0.16)
+let hint=Color(white:0.34)
+let small=Font.custom("Menlo",size:12)
+// The words and margins that differ between the Mac window and the iPhone.
+#if os(macOS)
+let edge:CGFloat=29
+let doubleClick="Double-click"
+let hereWaiting="Waiting for sound on this Mac"
+let hereNoSignal="Play on this Mac. Allow System Audio Recording for AbViz Flow and retry after switching devices."
+let hereListen="Measure only the selected player’s output on this Mac. No microphone or saved audio."
+#else
+let edge:CGFloat=16
+let doubleClick="Double-tap"
+let hereWaiting="Listening through the microphone"
+let hereNoSignal="Play music out loud near this iPhone. Allow the microphone for AbViz Flow in Settings and retry."
+let hereListen="Listen through this iPhone’s microphone. Nothing is recorded or saved."
+#endif
 
-private struct Signature:View{
+struct Signature:View{
     var body:some View {
         HStack(alignment:.firstTextBaseline,spacing:0){
             Canvas{ c,z in
@@ -27,6 +41,7 @@ private struct Signature:View{
     }
 }
 
+#if os(macOS)
 private final class Lifecycle:NSObject,NSApplicationDelegate {
     weak var deck:Player?
     func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply {
@@ -74,7 +89,10 @@ private final class Lifecycle:NSObject,NSApplicationDelegate {
             }
     }
 }
-private struct Action:ButtonStyle{
+#endif
+
+/// The Mac's two button looks; the iPhone shares them.
+struct Action:ButtonStyle{
     var bright=false
     func makeBody(configuration:Configuration)->some View{
         configuration.label.font(.system(size:13,weight:.semibold))
@@ -85,13 +103,14 @@ private struct Action:ButtonStyle{
             .opacity(configuration.isPressed ? 0.6:1)
     }
 }
-private func glyph(_ symbol:String,_ help:String,_ selected:Bool=false,_ perform:@escaping ()->Void)->some View{
+func glyph(_ symbol:String,_ help:String,_ selected:Bool=false,_ perform:@escaping ()->Void)->some View{
     Button(action:perform){
         Image(systemName:symbol).font(.system(size:14,weight:.medium))
             .foregroundStyle(selected ? Color(cgColor:rgb(0x3338B3)):tintColor)
             .frame(width:26,height:28).contentShape(Rectangle())
     }.buttonStyle(.plain).help(help).accessibilityLabel(help)
 }
+#if os(macOS)
 private struct Workspace:View{
     @ObservedObject var p:Player
     var body:some View{
@@ -222,7 +241,7 @@ private struct Workspace:View{
                     Button("Portrait   4:5"){p.width="1080";p.height="1350"}
                     Button("Vertical   9:16"){p.width="1080";p.height="1920"}
                 }label:{Image(systemName:"aspectratio")}
-                    .menuStyle(.borderlessButton).fixedSize().help("Change preview and export size")
+                    .borderlessMenu().fixedSize().help("Change preview and export size")
             }
             Picker("Playhead",selection:$p.look.tracking){
                 ForEach(Tracking.allCases.filter{!p.look.openEnded || $0 != .moving},id:\.self){ mode in
@@ -242,7 +261,10 @@ private struct Workspace:View{
         }.padding(.horizontal,28).frame(height:83)
     }
 }
-private struct Transport:View{
+#endif
+
+// Shared with the iPhone (ios/Sources/PhoneApp.swift).
+struct Transport:View{
     @ObservedObject var p:Player
     var body:some View{
         if p.service == .output {
@@ -257,14 +279,14 @@ private struct Transport:View{
                     Text(p.meterNote).font(.caption).foregroundStyle(hint).fixedSize(horizontal:false,vertical:true)
                     Button("Retry audio"){p.react()}.buttonStyle(Action())
                 }else if p.inputLabel=="No signal" {
-                    Text("Waiting for sound on this Mac").font(.callout).foregroundStyle(hint)
+                    Text(hereWaiting).font(.callout).foregroundStyle(hint)
                     Button("Retry audio"){p.retryAudio()}.buttonStyle(Action())
                 }else{
                     Text("Playback stays in your apps").font(.callout).foregroundStyle(hint)
                 }
                 Spacer()
                 Button(p.metering ? "Stop listening":"Disconnect"){p.detach()}.buttonStyle(Action(bright:true))
-            }.padding(.horizontal,29).frame(height:105).background(panel)
+            }.padding(.horizontal,edge).frame(height:105).background(panel)
         } else {
         VStack(spacing:12){
             HStack(spacing:15){
@@ -290,7 +312,7 @@ private struct Transport:View{
                 Text(clock(p.total,true)).foregroundStyle(hint)
                 }
             }.font(.system(size:12,weight:.medium,design:.monospaced))
-            ZStack{
+            TransportRows{
                 HStack(spacing:9){
                     if p.linked{glyph("backward.end.fill","Previous track"){p.remote.skip(-1)}}else{glyph("backward.end.fill","Restart clip"){p.seek(p.a)}}
                     glyph(p.look.timed ? "backward.frame.fill":"gobackward.5",p.look.timed ? "Previous beat":"Back 5 seconds"){p.jump(-1)}
@@ -318,18 +340,20 @@ private struct Transport:View{
                         Button("Set end here"){p.bounds(p.a,p.now)}
                         Button("Clear trim"){p.bounds(0,p.total)}
                     } label:{Image(systemName:"scissors").foregroundStyle(p.a>0 || p.b<p.total ? tintColor:hint)}
-                        .menuStyle(.borderlessButton).fixedSize().help("Trim clip")
+                        .borderlessMenu().fixedSize().help("Trim clip")
                     Spacer()
                     glyph(p.volume>0 ? "speaker.wave.2.fill":"speaker.slash.fill","Mute or unmute"){p.mute()}
+                    #if os(macOS)
                     Slider(value:Binding(get:{p.volume},set:p.gain),in:0...1).frame(width:88).accessibilityLabel("Preview volume")
+                    #endif
                     }
                 }
             }
-        }.padding(.horizontal,29).padding(.vertical,19).background(panel)
+        }.padding(.horizontal,edge).padding(.vertical,19).background(panel)
         }
     }
 }
-private struct Inspector:View{
+struct Inspector:View{
     @ObservedObject var p:Player
     var body:some View{
         VStack(spacing:0){
@@ -359,7 +383,7 @@ private struct Inspector:View{
                     ForEach(Pen.groups.indices,id:\.self){i in Button(Pen.groups[i]){p.cursorGroup=i}}
                 } label:{
                     Text(Pen.groups[p.cursorGroup]).font(.custom("Baskerville-Italic",size:30)).tracking(-1.25)
-                }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                }.borderlessMenu().menuIndicator(.hidden).fixedSize()
                     .accessibilityLabel("Collection")
                 Spacer()
                 Text("\(p.cursorGroup+1) / \(Pen.groups.count)").font(small).foregroundStyle(hint)
@@ -368,7 +392,7 @@ private struct Inspector:View{
             }
             if p.linked{audioControl}
             HStack {
-            Toggle("Beat lock",isOn:$p.look.beatLock).toggleStyle(.checkbox)
+            Toggle("Beat lock",isOn:$p.look.beatLock).checkboxStyle()
                 .help("One stroke per detected hit. Turn off for continuous flow.").disabled(p.look.response==0)
             Spacer()
             }
@@ -433,7 +457,7 @@ private struct Inspector:View{
                 Toggle("Timecode",isOn:$p.look.timeLabel)
                 }
                 if p.look.video{Toggle("Place at top",isOn:$p.look.high)}
-            }.toggleStyle(.checkbox)
+            }.checkboxStyle()
         }
     }
     func setting(_ label:String,_ binding:Binding<Double>,_ range:ClosedRange<Double>)->some View{
@@ -452,7 +476,7 @@ private struct Inspector:View{
                         .foregroundStyle(p.metering ? tintColor:Color.white)
                         .background(p.metering ? Color.black.opacity(0.065):tintColor,in:Capsule())
                 }.buttonStyle(.plain)
-                .help(p.service == .output ? "Stop measuring all Mac audio.":"Measure only the selected player’s output on this Mac. No microphone or saved audio.")
+                .help(p.service == .output ? "Stop measuring all Mac audio.":hereListen)
                 Spacer()
                 HStack(spacing:5){
                     if p.metering && p.inputLabel=="Audio live" {
@@ -469,7 +493,7 @@ private struct Inspector:View{
             }else if !p.meterNote.isEmpty {
                 Text(p.meterNote).font(.caption).foregroundStyle(hint).fixedSize(horizontal:false,vertical:true)
             }else if p.metering && p.inputLabel=="No signal" {
-                Text("Play on this Mac. Allow System Audio Recording for AbViz Flow and retry after switching devices.").font(.caption).foregroundStyle(hint).fixedSize(horizontal:false,vertical:true)
+                Text(hereNoSignal).font(.caption).foregroundStyle(hint).fixedSize(horizontal:false,vertical:true)
                 Button("Retry audio"){p.retryAudio()}
             }else if !p.metering && !p.pendingAudio && !p.manual {
                 Text("Only the playhead is linked. Turn on React to audio to follow the beat.").font(.caption).foregroundStyle(hint).fixedSize(horizontal:false,vertical:true)
@@ -524,8 +548,40 @@ private struct Inspector:View{
                 Text("Move left to delay the ink for wireless headphones. File exports include this adjustment.").foregroundStyle(hint).font(.callout).fixedSize(horizontal:false,vertical:true)
                 Divider()
             }
-            Text(p.service == .output ? "Use the source app to control playback. Double-click the lines for full screen.":"Drag across the lane to scrub. The arrows move by "+(p.look.timed ? "one beat.":"five seconds.")+" Double-click for full screen.")
+            Text(p.service == .output ? "Use the source app to control playback. "+doubleClick+" the lines for full screen.":"Drag across the lane to scrub. The arrows move by "+(p.look.timed ? "one beat.":"five seconds.")+" "+doubleClick+" for full screen.")
                 .foregroundStyle(hint).font(.callout).fixedSize(horizontal:false,vertical:true)
         }
+    }
+}
+
+/// The transport's buttons and its tempo / trim / mute row: one row over the other on the Mac,
+/// stacked on a phone, which is too narrow for both.
+struct TransportRows<Content:View>:View {
+    @ViewBuilder var content:Content
+    var body:some View {
+        #if os(macOS)
+        ZStack{content}
+        #else
+        VStack(spacing:12){content}
+        #endif
+    }
+}
+
+extension View {
+    /// The Mac's checkbox; iPhone uses its own switch.
+    @ViewBuilder func checkboxStyle()->some View {
+        #if os(macOS)
+        toggleStyle(.checkbox)
+        #else
+        toggleStyle(.switch).tint(Color(cgColor:rgb(0x3338B3)))
+        #endif
+    }
+    /// A menu drawn as its label alone.
+    @ViewBuilder func borderlessMenu()->some View {
+        #if os(macOS)
+        menuStyle(.borderlessButton)
+        #else
+        menuStyle(.button).buttonStyle(.plain)
+        #endif
     }
 }
