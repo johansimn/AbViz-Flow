@@ -1,8 +1,11 @@
+#if os(macOS)
 import AppKit
+#endif
 import CoreAudio
 import QuartzCore
 import os
 
+#if os(macOS)
 // Allowlist the selected desktop player and audio helpers inside its app.
 // A missing player must never fall back to the system mix.
 enum OutputMatch {
@@ -35,6 +38,7 @@ enum OutputMatch {
         }
     }
 }
+#endif
 
 private struct Ring {
     var frames=[Bands](repeating:Bands(),count:720)
@@ -125,6 +129,8 @@ final class LiveBank {
     }
 }
 
+#if os(macOS)
+// The process tap. The iPhone's LiveMeter (microphone) is in ios/Sources/PhoneMeter.swift.
 // The two tap types have opposite meanings for an empty process list.
 // Keep them separate and fail closed if a player has no output process.
 enum TapScope {
@@ -215,3 +221,4 @@ final class LiveMeter {
         queue.async{ [weak self] in self?.device?.stop();self?.device=nil }
     }
 }
+#endif

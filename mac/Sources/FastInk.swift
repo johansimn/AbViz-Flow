@@ -1,5 +1,9 @@
 import CoreMedia
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 import Metal
 import MetalPerformanceShaders
 import QuartzCore
@@ -139,7 +143,10 @@ final class FastInk {
         }
         surface.device=d;surface.pixelFormat = .bgra8Unorm
         surface.isOpaque=true;surface.framebufferOnly=true
-        surface.maximumDrawableCount=3;surface.displaySyncEnabled=true
+        surface.maximumDrawableCount=3
+        #if os(macOS)
+        surface.displaySyncEnabled=true // iOS always presents on vsync
+        #endif
         surface.colorspace=CGColorSpace(name:CGColorSpace.sRGB)
     }
     func resize(_ bounds:CGRect,_ scale:Double){
@@ -202,10 +209,14 @@ final class FastInk {
         out.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:3)
         lines(out,dryMesh.vertices.count,0,scale/center)
         out.endEncoding()
+        #if !targetEnvironment(simulator)
         output.addPresentedHandler{ [weak self] d in
             let t=d.presentedTime
             if t>0{DispatchQueue.main.async { self?.didPresent?(t,attackAt) }}
         }
+        #else
+        _=attackAt // the simulator reports no presentation times
+        #endif
         cmd.addCompletedHandler{ [weak self,slots] c in
             slots.signal()
             if c.status == .error{DispatchQueue.main.async {self?.failed=true}}
