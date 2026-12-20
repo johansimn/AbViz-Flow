@@ -1,3 +1,4 @@
+#if os(macOS)
 import SwiftUI
 import AVFoundation
 import QuartzCore
@@ -250,3 +251,4 @@ final class Sample:NSView{
         pen.draw(c,x:w*(open ? 0.5:0.85),y:y,half:y-7,unit:w/(open ? 954:570),color:tint,back:rgb(0xF6F4F0),phase:phase+Double(pen.id)*0.71,weight:1.2,tail:0.97,ink:rgb(0x1B1B1A),mini:true,wide:true)
     }
 }
+#endif

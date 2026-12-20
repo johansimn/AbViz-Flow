@@ -1,3 +1,5 @@
+#if os(macOS)
+// The Mac's sheet. The iPhone's is in ios/Sources/PhoneApp.swift.
 import SwiftUI
 
 struct ExportForm:View{
@@ -107,3 +109,4 @@ struct ExportForm:View{
         }.padding(26).frame(width:502).background(stock).preferredColorScheme(.light)
     }
 }
+#endif
