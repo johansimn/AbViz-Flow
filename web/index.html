@@ -4,13 +4,14 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f6f2"><title>AbViz Flow</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="flow.css?v=110">
+<link rel="stylesheet" href="flow.css?v=111">
 <script defer src="strokes.js"></script>
 <script defer src="ink.js"></script>
 <script defer src="cadence.js"></script>
 <script defer src="listen.js?v=110"></script>
 <script defer src="titles.js"></script>
-<script defer src="flow.js?v=110"></script>
+<script defer src="frames.js?v=111"></script>
+<script defer src="flow.js?v=111"></script>
 <script defer src="live.js?v=110"></script>
 </head>
 <body>
@@ -72,6 +73,13 @@
     </div>
     <div class="listen"><label title="Start a stroke on each detected hit. Turn off for continuous flow."><input type="checkbox" id="beatLock" checked> Beat lock</label><span id="audioNote" role="status">Reading audio…</span></div>
     <p hidden id="audioHelp"></p>
+    <div class="row previewRate">
+      <label for="previewRate">Preview FPS</label>
+      <span id="previewStat" title="Frames drawn per second"></span>
+      <label><select id="previewRate" aria-label="Preview frame rate" title="Max uses every frame the browser offers. Export has its own frame rate.">
+        <option value="0" selected>∞ Max</option><option value="120">120 fps</option><option value="60">60 fps</option><option value="30">30 fps</option>
+      </select></label>
+    </div>
     <div id="settings"></div>
     <div class="foot"><label id="wideLabel"><input type="checkbox" id="wide" checked> Wide wash</label><button class="reset" id="reset"><b data-i="reset"></b>Reset</button></div>
   </section>
@@ -126,7 +134,7 @@
     <p id="pairNote" role="status"></p>
     <button class="solid jump" id="retryLink">Choose a source</button>
   </section>
-  <a class="mac" href="AbViz-Flow.zip" download>Download AbViz Flow 1.10.0 for Mac</a><small>Apple silicon · macOS 15+ · Unnotarized beta</small>
+  <a class="mac" href="AbViz-Flow.zip" download>Download AbViz Flow 1.11.0 for Mac</a><small>Apple silicon · macOS 15+ · Unnotarized beta</small>
 </dialog>
 <dialog id="saving">
   <form method="dialog"><button id="closeSave" aria-label="Close"><b data-i="close"></b></button></form>
@@ -134,7 +142,7 @@
   <p id="saveDescription">Keep this tab visible during export. Browser recordings depend on your display and encoder. Use the Mac app for an exact frame rate.</p>
   <div id="exportSetup">
     <label class="row">Frame<select id="ratio"><option value="16:9">Landscape · 16:9</option><option value="9:16">Vertical · 9:16</option><option value="1:1">Square · 1:1</option><option value="4:5">Portrait · 4:5</option></select></label>
-    <label class="row">Frame rate<select id="fps"><option>24</option><option>30</option><option selected>60</option><option>120</option></select></label>
+    <label class="row">Frame rate<select id="fps"><option>24</option><option>30</option><option selected>60</option><option>120</option><option value="0">Max available</option></select></label>
     <div class="actions"><button id="still">Save PNG</button><button class="solid" id="movie">Export video</button></div>
   </div>
   <div id="rendering" hidden><progress value="0" max="1"></progress><button id="stop">Cancel export</button></div>

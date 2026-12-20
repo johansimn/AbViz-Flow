@@ -371,10 +371,18 @@ private struct Inspector:View{
             Toggle("Beat lock",isOn:$p.look.beatLock).toggleStyle(.checkbox)
                 .help("One stroke per detected hit. Turn off for continuous flow.").disabled(p.look.response==0)
             Spacer()
-            if p.playing && p.previewFPS>0 {
-                Text("\(p.previewFPS) fps").font(small).monospacedDigit().foregroundStyle(hint)
-                    .help(p.displayDetail)
             }
+            HStack(spacing:8){
+                Text("Preview FPS").font(.system(size:13,weight:.medium))
+                Spacer(minLength:2)
+                if p.playing && p.previewFPS>0 {
+                    Text("\(p.previewFPS) fps").font(small).monospacedDigit().foregroundStyle(hint)
+                        .help(p.displayDetail)
+                }
+                Picker("Preview frame rate",selection:$p.previewRate) {
+                    ForEach(PreviewRate.allCases,id:\.self){rate in Text(rate.label).tag(rate)}
+                }.labelsHidden().frame(width:99)
+                    .help("Max follows the fastest refresh rate of the current display. Export has a separate frame rate.")
             }
             LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())],spacing:9){
                 ForEach(Pen.sets[p.cursorGroup]){pen in

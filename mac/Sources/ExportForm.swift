@@ -74,7 +74,9 @@ struct ExportForm:View{
                             Text("fps").foregroundStyle(.secondary)
                             Spacer()
                             Menu("Rates"){
-                                ForEach(["23.976","24","25","29.97","30","48","50","59.94","60","90","120","144","240"],id:\.self){v in
+                                Button("Max · 240 fps"){p.rate="240"}
+                                Divider()
+                                ForEach(["23.976","24","25","29.97","30","48","50","59.94","60","90","120","144"],id:\.self){v in
                                     Button(v+" fps"){p.rate=v}
                                 }
                             }.frame(width:106)

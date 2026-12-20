@@ -9,6 +9,21 @@ private final class Ticket {
     var cancelled:Bool{lock.lock();defer{lock.unlock()};return stop}
 }
 
+// A zero preference means no application ceiling. Resolve it against the
+// player window's screen before passing a finite value to Core Animation.
+enum PreviewRate:Int,CaseIterable {
+    case maximum=0, fps120=120, fps60=60, fps30=30
+    static let key="previewFramesPerSecond"
+    var label:String { self == .maximum ? "∞ Max":"\(rawValue) fps" }
+    func target(on display:Int)->Int {
+        let current=display>0 ? display:60
+        return self == .maximum ? current:min(rawValue,current)
+    }
+    static var saved:PreviewRate {
+        PreviewRate(rawValue:UserDefaults.standard.integer(forKey:key)) ?? .maximum
+    }
+}
+
 final class Player: ObservableObject {
     let av=AVPlayer()
     @Published var look=Look()
@@ -31,6 +46,9 @@ final class Player: ObservableObject {
     @Published var width="1920"
     @Published var height="1080"
     @Published var rate="120"
+    @Published var previewRate=PreviewRate.saved {
+        didSet {UserDefaults.standard.set(previewRate.rawValue,forKey:PreviewRate.key)}
+    }
     @Published var previewFPS=0
     var displayDetail=""
     @Published var codec=MovieFormat.h264

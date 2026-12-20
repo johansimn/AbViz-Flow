@@ -42,7 +42,7 @@ final class Drawing:NSView {
     private var link:CADisplayLink?
     private lazy var fast:FastInk? = {
         guard let engine=FastInk() else{return nil}
-        engine.didPresent={ [weak self] t,a in self?.presented(t,a) }
+        engine.didPresent={ [weak self] t,a in self?.presented(t,a,metal:true) }
         return engine
     }()
     private var driver:InkDriver?
@@ -50,8 +50,25 @@ final class Drawing:NSView {
     private var fpsStart=0.0,frames=0
     private var lastAttack=0.0
     private var latency=[(at:Double,ms:Double)]()
-    private func presented(_ t:Double,_ attack:Double){
-        guard usesMetal,let deck,deck.playing else{return}
+    private var requestedHz=0
+    private var displayHz=0
+    private func syncRate(){
+        guard let deck,let window else{return}
+        let hz=window.screen?.maximumFramesPerSecond ?? NSScreen.main?.maximumFramesPerSecond ?? 60
+        let rate=deck.previewRate.target(on:hz)
+        guard rate != requestedHz || hz != displayHz else{return}
+        requestedHz=rate;displayHz=hz
+        let fps=Float(rate)
+        link?.preferredFrameRateRange=CAFrameRateRange(minimum:fps,maximum:fps,preferred:fps)
+        driver?.setDisplayRate(rate)
+        fpsStart=0;frames=0;latency.removeAll(keepingCapacity:true)
+    }
+    @objc private func screenChanged(_ note:Notification){
+        syncRate()
+        resizeInk()
+    }
+    private func presented(_ t:Double,_ attack:Double,metal:Bool){
+        guard usesMetal==metal,let deck,deck.playing else{return}
         // Only the first presented drawable containing each new hit counts.
         // No PCM, metadata or timing history is written to disk.
         if attack>lastAttack,attack<=t {
@@ -64,9 +81,8 @@ final class Drawing:NSView {
             let fps=Int((Double(frames)/(t-fpsStart)).rounded())
             latency.removeAll{$0.at<t-8}
             let ms=latency.map{$0.ms}.sorted()
-            let hz=window?.screen?.maximumFramesPerSecond ?? 60
-            driver?.setDisplayRate(hz)
-            var detail="Metal · Display up to "+String(hz)+" Hz"
+            let kind=metal ? "Metal presentations":"Canvas draws"
+            var detail=kind+" · Target "+String(requestedHz)+" fps · Display up to "+String(displayHz)+" Hz"
             if !ms.isEmpty && deck.metering && deck.look.beatLock && deck.visualOffset==0 {
                 let median=(ms[ms.count/2]+ms[(ms.count-1)/2])/2
                 detail+=" · "+String(ms.count)+" hits over 8 s · "+String(Int(median.rounded()))+" ms median from audio callback to first displayed frame"
@@ -92,17 +108,22 @@ final class Drawing:NSView {
     private var isScrubbing=false
     override var isOpaque:Bool {false}
     override func viewDidMoveToWindow(){
-        link?.invalidate();link=nil
+        link?.invalidate();link=nil;requestedHz=0
+        let notifications=NotificationCenter.default
+        notifications.removeObserver(self,name:NSWindow.didChangeScreenNotification,object:nil)
+        notifications.removeObserver(self,name:NSApplication.didChangeScreenParametersNotification,object:nil)
         if window == nil {driver?.submit(nil);driver=nil;usesMetal=false;fast?.surface.removeFromSuperlayer()}
-        if window != nil{
+        if let window {
+            notifications.addObserver(self,selector:#selector(screenChanged(_:)),name:NSWindow.didChangeScreenNotification,object:window)
+            notifications.addObserver(self,selector:#selector(screenChanged(_:)),name:NSApplication.didChangeScreenParametersNotification,object:nil)
             let display=displayLink(target:self,selector:#selector(frameUpdate))
-            display.preferredFrameRateRange=CAFrameRateRange(minimum:24,maximum:120,preferred:120)
             display.add(to:.main,forMode:.common)
             link=display;refresh()
         }
     }
     func refresh(){
         guard let deck,window != nil else{return}
+        syncRate()
         let show=deck.ready && deck.look.clean && deck.look.pinned && !deck.look.video && fast?.failed==false
         let changed=usesMetal != show
         usesMetal=show
@@ -110,8 +131,7 @@ final class Drawing:NSView {
             if show,let fast {
                 fast.resize(bounds,Double(window?.backingScaleFactor ?? 1))
                 layer?.addSublayer(fast.surface)
-                if driver==nil {driver=InkDriver(fast)}
-                driver?.setDisplayRate(window?.screen?.maximumFramesPerSecond ?? 60)
+                if driver==nil {driver=InkDriver(fast,rate:requestedHz)}
             }else{driver?.submit(nil);fast?.surface.removeFromSuperlayer()}
             needsDisplay=true
         }
@@ -120,7 +140,7 @@ final class Drawing:NSView {
             fpsStart=0;latency.removeAll(keepingCapacity:true)
             if deck.previewFPS>0 {DispatchQueue.main.async{[weak deck] in deck?.previewFPS=0}}
         }
-        if usesMetal {publish()}else{needsDisplay=true}
+        if usesMetal {publish()}else if !deck.playing || changed {needsDisplay=true}
     }
     private var activeTrack=""
     private func publish(){
@@ -140,6 +160,10 @@ final class Drawing:NSView {
         c.clear(bounds)
         guard !usesMetal else{return}
         deck.look.draw(c,rect:bounds,time:deck.pictureTime,timeline:data,liveResponse:deck.liveSignal())
+        if deck.playing {
+            let time=CACurrentMediaTime()
+            DispatchQueue.main.async{[weak self] in self?.presented(time,0,metal:false)}
+        }
     }
     override func mouseDown(with e:NSEvent){
         guard let p=deck,p.ready else{return}

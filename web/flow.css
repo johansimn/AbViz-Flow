@@ -219,3 +219,8 @@ body.following #linkBtn{color:var(--ink);background:#fff7;border-color:var(--lin
 #outputHint{font-size:.875rem;margin:.65rem 0 .45rem}
 #links .divider{margin:1rem 0}
 #links .note{margin:.75rem 0}
+.previewRate{font-size:.91rem;font-weight:500;gap:.55rem;margin:.72rem 0}
+.previewRate label:last-child{border:1px solid var(--line);border-radius:2rem}
+.previewRate label:last-child:after{right:.84rem}
+#previewRate{padding:0 1.95rem 0 .85rem;height:2rem;font-size:.89rem}
+#previewStat{margin-left:auto;font:400 .76rem/1 var(--mono);color:var(--muted);letter-spacing:-.02em}

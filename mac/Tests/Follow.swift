@@ -5,6 +5,16 @@ import AppKit
 // launched apps, live account access or password is involved.
 @main struct Follow {
     static func main(){
+        for hz in [24,30,60,75,90,120,144,165,240,360,480,540] {
+            precondition(PreviewRate.maximum.target(on:hz)==hz)
+            for cap in PreviewRate.allCases where cap != .maximum {
+                precondition(cap.target(on:hz)==min(hz,cap.rawValue))
+            }
+        }
+        precondition(PreviewRate.maximum.target(on:0)==60)
+        precondition(PreviewRate.maximum.target(on:-1)==60)
+        precondition(FrameRate("∞")==nil && FrameRate("240")?.value==240)
+        print("PASS uncapped display rates through 540 Hz, lower caps and independent export rates")
         // Description construction alone never registers or starts an audio tap.
         precondition((try? TapScope.player([]).descriptionForTap()) == nil)
         let mix=try! TapScope.allOutput.descriptionForTap()

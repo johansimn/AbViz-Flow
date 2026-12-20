@@ -228,14 +228,14 @@ final class InkDriver: NSObject,CAMetalDisplayLinkDelegate {
     private let state=OSAllocatedUnfairLock<InkPlayback?>(initialState:nil)
     private let link:CAMetalDisplayLink
     private var worker:Thread?
-    init(_ engine:FastInk){
+    init(_ engine:FastInk,rate:Int){
         self.engine=engine
         let timer=CAMetalDisplayLink(metalLayer:engine.surface)
         link=timer
         super.init()
         timer.delegate=self
         timer.preferredFrameLatency=1
-        timer.preferredFrameRateRange=CAFrameRateRange(minimum:120,maximum:120,preferred:120)
+        setDisplayRate(rate)
         timer.isPaused=true
         let thread=Thread {
             let loop=RunLoop.current
@@ -249,9 +249,9 @@ final class InkDriver: NSObject,CAMetalDisplayLinkDelegate {
         thread.qualityOfService = .userInteractive
         worker=thread;thread.start()
     }
-    private var target=120
+    private var target=0
     func setDisplayRate(_ rate:Int){
-        let hz=max(1,min(120,rate))
+        let hz=max(1,rate)
         guard hz != target else{return}
         target=hz
         link.preferredFrameRateRange=CAFrameRateRange(minimum:Float(hz),maximum:Float(hz),preferred:Float(hz))

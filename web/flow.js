@@ -42,8 +42,29 @@ function fit(canvas,ratio){
   const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
 }
-function paint(){
+const previewPacer=new PreviewPacer();
+const previewKey='abviz.previewFPS';
+function resetPreview(rate){
+  previewPacer.reset(rate);
+  $('previewRate').value=String(previewPacer.rate);
+  $('previewStat').textContent='';
+}
+try{resetPreview(localStorage.getItem(previewKey))}catch{resetPreview(0)}
+$('previewRate').onchange=()=>{
+  resetPreview($('previewRate').value);
+  try{localStorage.setItem(previewKey,String(previewPacer.rate))}catch{}
+  refresh();
+};
+function paint(time=performance.now()){
   frame=0;
+  const running=!document.hidden && (observerClock
+    ? observerClock.advancing && performance.now()-observerClock.at<observerClock.limit*1000
+    : !media.paused && !media.ended);
+  if(running){
+    if(!previewPacer.take(time)){refresh();return}
+    const fps=previewPacer.sample(time);
+    if(fps!==null)$('previewStat').textContent=fps+' fps';
+  }else if(previewPacer.start!==null)resetPreview();
   if(observerClock){drawLive();return}
   const at=media.currentTime||0,len=media.duration;
   Ink.paint(ctx,artState,at,media);
@@ -57,7 +78,7 @@ function paint(){
 function refresh(){if(!frame)frame=requestAnimationFrame(paint)}
 function resize(){fit(stage,Math.min(2.25,devicePixelRatio||1));refresh()}
 new ResizeObserver(resize).observe($('stage'));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+document.addEventListener('visibilitychange',()=>{resetPreview();if(!document.hidden)refresh()});
 media.volume=lastVolume;
 for(const type of ['seeked','loadedmetadata','loadeddata','play','pause','ended','timeupdate'])media.addEventListener(type,refresh);
 function transport(){
@@ -364,9 +385,10 @@ $('movie').onclick=async()=>{
     const ready=sound.resume();
     const output=sound.createMediaStreamDestination();
     Listen.exportGraph(source,sound,output);
-    stream=c.canvas.captureStream(fps);
+    // No argument captures every canvas update. An explicit zero would stop automatic capture.
+    stream=fps ? c.canvas.captureStream(fps) : c.canvas.captureStream();
     stream.addTrack(output.stream.getAudioTracks()[0]);
-    recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.round(Math.min(90000000,Math.max(14000000,c.canvas.width*c.canvas.height*fps*.28))),audioBitsPerSecond:256000});
+    recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:fps ? Math.round(cap(c.canvas.width*c.canvas.height*fps*.28,14000000,90000000)) : 90000000,audioBitsPerSecond:256000});
     recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
     recorder.onstop=()=>done('No video was captured. Try a different browser.',true);
     recorder.onerror=fail;source.onerror=fail;

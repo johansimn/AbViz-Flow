@@ -13,6 +13,10 @@ A music player with 30 ways to draw a beat. Each hit bends the ink at the playhe
 
 The previews loop silently. Select one for the 1080p, 60 fps MP4 with stereo audio. All three clips use the built-in track *Side A* and the Mac renderer. To record them again, run `bash mac/Tools/record.sh` with FFmpeg installed. The files land in `mac/build/gallery/`.
 
+## Preview frame rate
+
+Under **Lines → Preview FPS**, choose **∞ Max** to use every available display refresh. The Mac player follows the screen the window is on. The browser follows its animation clock. Choose 120, 60 or 30 fps to limit rendering. AbViz remembers this setting, and the music keeps its original speed. Video export uses an independent frame rate.
+
 ## Start on Mac
 
 Use Apple silicon with macOS 15 or newer, Xcode Command Line Tools and Python 3.
@@ -31,7 +35,7 @@ Press Space to play the demo. Drop a local track or video into the player to ana
 | Spotify or Apple Music | The selected player’s position and optional audio levels | Use AbViz or the player |
 | Local media | The file and its measured beat grid | Seek, trim and export in AbViz |
 
-**Now Playing** shows the active title and artist as tracks change. In All Mac audio mode it uses the adapter in an installed, signed copy of [Boring Notch](https://github.com/TheBoredTeam/boring.notch) or the optional [media-control](https://github.com/ungive/media-control) tool. A mix of several apps still has just one primary Now Playing title. If the source supplies no metadata, the lines keep moving. Spotify and Apple Music can also provide titles directly through their own modes.
+**Now Playing** shows the active title and artist as tracks change. All Mac audio uses a compatible local metadata adapter or the optional [media-control](https://github.com/ungive/media-control) tool. A mix of several apps still has just one primary Now Playing title. If the source supplies no metadata, the lines keep moving. Spotify and Apple Music can also provide titles directly through their own modes.
 
 All Mac audio is opt-in. It can include notifications and calls. Audio is analyzed on the Mac and never saved by this mode. **Stop listening** ends the session. Sound played on another device or restricted by the source may be unavailable. A missing Spotify or Music signal never switches the meter to system output.
 
@@ -52,6 +56,7 @@ Run `bash package.sh` from the repository root to rebuild the Mac download in `w
 ## Tests
 
 ```sh
+node tests/frames.cjs
 node tests/ink.cjs
 node tests/output.cjs
 node tests/titles.cjs

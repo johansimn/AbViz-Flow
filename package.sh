@@ -1,11 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-bash mac/build.sh
+build="${ABVIZ_BUILD_DIR:-build}"
+[[ "$build" = /* ]] || build="$PWD/mac/$build"
+ABVIZ_BUILD_DIR="$build" bash mac/build.sh
 base="$(mktemp -d "$PWD/mac/build/package.XXXXXXXX")"
 dest="$base/AbViz Flow"
 mkdir -p "$dest/Source"
-ditto "mac/build/AbViz Flow.app" "$dest/AbViz Flow.app"
+ditto "$build/AbViz Flow.app" "$dest/AbViz Flow.app"
 cp mac/README.md "$dest/"
 cp -R mac/{Sources,Assets,Tests,Tools,Playhead.entitlements,Info.plist,build.sh} "$dest/Source/"
 ditto -c -k --norsrc --keepParent "$dest" "$base/AbViz-Flow.zip"
