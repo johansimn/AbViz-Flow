@@ -1,3 +1,5 @@
+#if os(macOS)
+// The Mac's sheet. The iPhone's is in ios/Sources/PhoneApp.swift.
 import SwiftUI
 
 struct LinkForm:View {
@@ -79,3 +81,4 @@ struct LinkForm:View {
         .onAppear{field=p.mirrorRequest==nil}
     }
 }
+#endif

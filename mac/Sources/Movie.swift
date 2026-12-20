@@ -432,6 +432,7 @@ final class MovieJob {
     // An optional local FFmpeg installation lets older or restricted hosts use
     // the same frame generator. No shell, live app audio or network protocols.
     private func external(_ p: Plan, _ stage: URL, _ binary: URL, _ report: (Int) -> Void) throws {
+        #if os(macOS)
         let proc = Process()
         proc.executableURL = binary
         let yuv = p.proRes ? "yuv422p10le" : "yuv420p"
@@ -565,6 +566,10 @@ final class MovieJob {
             if DispatchTime.now() > deadline { throw VizError("FFmpeg did not finalize the file in time.") }
         }
         guard proc.terminationStatus == 0 else { throw failure() }
+        #else
+        // iPhone apps can't run FFmpeg: H.264, HEVC and ProRes are encoded natively.
+        throw VizError("This codec needs FFmpeg on a Mac. Choose H.264, HEVC or ProRes.")
+        #endif
     }
 }
 

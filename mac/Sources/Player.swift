@@ -71,6 +71,8 @@ final class Player: ObservableObject {
     @Published var service:MusicSource?
     @Published var serviceMessage=""
     @Published var linkPanel=false
+    /// iPhone: shows the Files picker (the Mac opens an NSOpenPanel instead).
+    @Published var picking=false
     @Published var linkHint=false
     @Published var linkText=""
     private var linkTrack=""
@@ -395,6 +397,7 @@ final class Player: ObservableObject {
         data=nil
     }
     func select(){
+        #if os(macOS)
         guard !sheet,!linkPanel,render==nil,let win=NSApp.mainWindow ?? NSApp.windows.first(where:{$0.canBecomeMain}) else{return}
         let picker=NSOpenPanel()
         picker.message="Choose a song or a video with audio"
@@ -402,6 +405,10 @@ final class Player: ObservableObject {
         picker.beginSheetModal(for:win){ [weak self] result in
             if result == .OK,let url=picker.url {self?.open(url)}
         }
+        #else
+        guard !sheet,!linkPanel,render==nil else{return}
+        picking=true
+        #endif
     }
     func open(_ url:URL){
         guard url.isFileURL,job==nil,!sheet,!linkPanel else{return}
@@ -548,11 +555,13 @@ final class Player: ObservableObject {
         pause();result=nil;name=String(title.prefix(32))+" - "+look.pen.title;sheet=true
     }
     func browse(){
+        #if os(macOS)
         guard let win=NSApp.keyWindow else{return}
         let p=NSOpenPanel();p.canChooseFiles=false;p.canChooseDirectories=true;p.prompt="Use folder"
         p.beginSheetModal(for:win){[weak self] response in
             if response == .OK,let url=p.url {self?.folder=url.path}
         }
+        #endif
     }
     var quitting=false
     func cancel(){job?.cancel()}
@@ -580,7 +589,9 @@ final class Player: ObservableObject {
                 DispatchQueue.main.async{[weak self] in
                     guard let self=self else{return}
                     self.job=nil;self.render=nil
+                    #if os(macOS)
                     if self.quitting {self.close();NSApp.reply(toApplicationShouldTerminate:true);return}
+                    #endif
                     switch res {
                     case .success:self.result=output
                     case .failure(let e):if !(e is CancellationError){self.error=e.localizedDescription}
