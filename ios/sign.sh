@@ -1,8 +1,9 @@
 #!/bin/bash
 # Signs build/device/AbViz Flow.app for an iPhone with a development profile.
 #   bash ios/sign.sh <profile.mobileprovision> <signing identity (name or SHA-1)>
-# A free Apple ID's Personal Team gets the profile from Xcode (Signing & Capabilities with
-# bundle id studio.abviz.flow and the iPhone connected); it lasts 7 days.
+# The profile must be for the bundle ID the app was built with (studio.abviz.flow, or BUNDLE_ID).
+# A free Apple ID's Personal Team gets one from Xcode (see "Start on iPhone" in the README);
+# it lasts 7 days.
 set -euo pipefail
 cd "$(dirname "$0")"
 profile="$1"; identity="$2"

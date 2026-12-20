@@ -2,6 +2,8 @@
 # Builds AbViz Flow for iPhone from the Mac's sources plus ios/Sources.
 #   bash ios/build.sh            → build/device/AbViz Flow.app (unsigned: sign it with sign.sh)
 #   bash ios/build.sh simulator  → build/simulator/AbViz Flow.app (ad-hoc signed)
+# Optional: BUNDLE_ID=com.you.abviz (each Apple ID needs its own) and SPOTIFY_CLIENT_ID=… (your
+# Spotify app, with the redirect URI abviz-flow://spotify-callback).
 set -euo pipefail
 cd "$(dirname "$0")"
 kind="${1:-device}"
@@ -33,6 +35,7 @@ cp Info.plist "$app/Info.plist"
 /usr/libexec/PlistBuddy -c "Merge build/icon/partial.plist" "$app/Info.plist" >/dev/null
 /usr/libexec/PlistBuddy -c "Add :CFBundleSupportedPlatforms array" -c "Add :CFBundleSupportedPlatforms:0 string $platform" \
   -c "Add :DTPlatformName string $sdk" -c "Add :DTSDKName string $sdk$(xcrun --sdk $sdk --show-sdk-version)" "$app/Info.plist"
+if [ -n "${BUNDLE_ID:-}" ]; then /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BUNDLE_ID" "$app/Info.plist"; fi
 if [ -n "${SPOTIFY_CLIENT_ID:-}" ]; then /usr/libexec/PlistBuddy -c "Set :SpotifyClientID $SPOTIFY_CLIENT_ID" "$app/Info.plist"; fi
 plutil -convert binary1 "$app/Info.plist"
 printf 'APPL????' > "$app/PkgInfo"
