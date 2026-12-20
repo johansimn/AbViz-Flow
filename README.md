@@ -41,6 +41,46 @@ All Mac audio is opt-in. It can include notifications and calls. Audio is analyz
 
 See the [player guide](mac/README.md) for keyboard shortcuts, timing and export settings. The app is locally signed and has no Apple notarization.
 
+## Start on iPhone
+
+The iPhone app is built from the same sources as the Mac app, plus the files in `ios/`, so every style draws the same picture. It isn't on the App Store, so you build it on a Mac and sign it with your own Apple ID. A free Apple ID works.
+
+You need Apple silicon, Xcode and an iPhone with iOS 18 or newer. Turn on **Settings → Privacy & Security → Developer Mode** on the iPhone.
+
+1. Pick a bundle ID of your own, such as `com.yourname.abviz`. Apple gives each bundle ID to one team, so `studio.abviz.flow` won't work for you.
+2. Get a signing profile from Xcode. Create a new iOS App project with that bundle ID. Under **Signing & Capabilities**, choose your team. Connect the iPhone and run the project once. Xcode saves the profile in `~/Library/Developer/Xcode/UserData/Provisioning Profiles/`.
+3. Build, sign and install AbViz from the repository root:
+
+```sh
+BUNDLE_ID=com.yourname.abviz bash ios/build.sh
+profile=$(grep -l -a com.yourname.abviz ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/*)
+security find-identity -v -p codesigning
+bash ios/sign.sh "$profile" "<the Apple Development SHA-1 listed above>"
+xcrun devicectl list devices
+xcrun devicectl device install app --device <your iPhone's identifier> "ios/build/device/AbViz Flow.app"
+```
+
+If the iPhone reports an untrusted developer, trust your Apple ID under **Settings → General → VPN & Device Management**. With a free Apple ID, the app stops opening after 7 days. To fix that, repeat steps 2 and 3.
+
+To try it without an iPhone, run `bash ios/build.sh simulator`, start the Simulator, then run `xcrun simctl install booted "ios/build/simulator/AbViz Flow.app"` and `xcrun simctl launch booted studio.abviz.flow`.
+
+Turn the iPhone sideways for full screen. **Link music** offers these sources:
+
+| Source | What drives the display | Playback controls |
+| --- | --- | --- |
+| Microphone | Any sound in the room, from any app or speaker | Use the source app |
+| Spotify | Spotify's position on any device, plus optional microphone levels | Use AbViz (Spotify Premium) or Spotify |
+| Apple Music | The Music app's position, plus optional microphone levels | Use AbViz or the Music app |
+| Local media | A file from the Files app and its measured beat grid | Seek, trim and export in AbViz |
+
+The microphone replaces All Mac audio, because iPhone apps can't hear other apps. It runs only while listening, and AbViz never saves live audio.
+
+The Spotify app in `ios/Info.plist` is in development mode, so it only accepts accounts its owner has added. To use your own, create an app on [Spotify for Developers](https://developer.spotify.com/dashboard) with the redirect URI `abviz-flow://spotify-callback`, then build with `SPOTIFY_CLIENT_ID=<your client ID>`.
+
+Exports use H.264, HEVC or ProRes and open the share sheet. These Mac features aren't on iPhone:
+- FFmpeg-only codecs (VP9, AV1, FFV1)
+- Browser pairing
+
 ## Browser
 
 Run the local demo from the repository root.
