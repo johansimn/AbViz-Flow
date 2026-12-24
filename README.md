@@ -15,9 +15,9 @@ The previews loop silently. Select one for the 1080p, 60 fps MP4 with stereo aud
 
 ## The film
 
-[![The AbViz Flow film: ink lines bend into colored waves at the playhead, above the words Every hit bends the ink](docs/film.jpg)](https://github.com/johansimn/AbViz-Flow/releases/download/film/AbVizFlow-landscape-4K60.mp4)
+https://github.com/user-attachments/assets/dfde363c-58be-4ff0-b9f3-2cb781fe40f7
 
-▶ **[Watch the film in 4K](https://github.com/johansimn/AbViz-Flow/releases/download/film/AbVizFlow-landscape-4K60.mp4)** (MP4, 3840 × 2160, 60 fps, 23 s, with sound, 162 MB) · **[Vertical version](https://github.com/johansimn/AbViz-Flow/releases/download/film/AbVizFlow-vertical-4K60.mp4)** (2160 × 3840, 163 MB)
+Playing here in 1080p. Full quality: **[the film in 4K](https://github.com/johansimn/AbViz-Flow/releases/download/film/AbVizFlow-landscape-4K60.mp4)** (MP4, 3840 × 2160, 60 fps, 23 s, with sound, 162 MB) · **[Vertical version](https://github.com/johansimn/AbViz-Flow/releases/download/film/AbVizFlow-vertical-4K60.mp4)** (2160 × 3840, 163 MB)
 
 Four of the 30 styles in 23 seconds: Wash, Voile, Swell and Veil. The app's own code draws the lines, printed finer here than the app exports them. The scenes and transitions were made for the film, so it isn't an export. It contains fast changes of light. The music is my own track, *Afterglow Signal*. Sound effects by Keeran Jagadesan (MIT).
 
