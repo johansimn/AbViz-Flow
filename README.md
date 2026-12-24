@@ -13,6 +13,14 @@ A music player with 30 ways to draw a beat. Each hit bends the ink at the playhe
 
 The previews loop silently. Select one for the 1080p, 60 fps MP4 with stereo audio. All three clips use the built-in track *Side A* and the Mac renderer. To record them again, run `bash mac/Tools/record.sh` with FFmpeg installed. The files land in `mac/build/gallery/`.
 
+## The film
+
+[![The AbViz Flow film: ink lines bend into colored waves at the playhead, above the words Every hit bends the ink](docs/film.jpg)](https://github.com/johansimn/AbViz-Flow/releases/download/film/AbVizFlow-landscape-4K60.mp4)
+
+▶ **[Watch the film in 4K](https://github.com/johansimn/AbViz-Flow/releases/download/film/AbVizFlow-landscape-4K60.mp4)** (MP4, 3840 × 2160, 60 fps, 23 s, with sound, 162 MB) · **[Vertical version](https://github.com/johansimn/AbViz-Flow/releases/download/film/AbVizFlow-vertical-4K60.mp4)** (2160 × 3840, 163 MB)
+
+Four of the 30 styles in 23 seconds: Wash, Voile, Swell and Veil. The app's own code draws the lines, printed finer here than the app exports them. The scenes and transitions were made for the film, so it isn't an export. It contains fast changes of light. The music is my own track, *Afterglow Signal*. Sound effects by Keeran Jagadesan (MIT).
+
 ## Preview frame rate
 
 Under **Lines → Preview FPS**, choose **∞ Max** to use every available display refresh. The Mac player follows the screen the window is on. The browser follows its animation clock. Choose 120, 60 or 30 fps to limit rendering. AbViz remembers this setting, and the music keeps its original speed. Video export uses an independent frame rate.
